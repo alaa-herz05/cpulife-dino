@@ -10,7 +10,6 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="bg-dinos" aria-hidden="true"><img class="bgd" style="--x:2%;--y:60%;--w:30vw;--o:.34;--f:1;--r:-3deg;--t:19s" src="assets/bg-stego.svg" alt=""><img class="bgd" style="--x:58%;--y:2%;--w:24vw;--o:.30;--f:-1;--r:2deg;--t:23s" src="assets/bg-ptero.svg" alt=""><img class="bgd" style="--x:60%;--y:58%;--w:30vw;--o:.30;--f:1;--r:2deg;--t:27s" src="assets/bg-trex.svg" alt=""><img class="bgd" style="--x:-4%;--y:2%;--w:26vw;--o:.24;--f:1;--r:-6deg;--t:31s" src="assets/bg-sauro.svg" alt=""><img class="bgd" style="--x:74%;--y:30%;--w:18vw;--o:.2;--f:-1;--r:5deg;--t:29s" src="assets/bg-stego.svg" alt=""><img class="bgd" style="--x:28%;--y:30%;--w:15vw;--o:.16;--f:-1;--r:-3deg;--t:35s" src="assets/bg-trex.svg" alt=""></div>
 
 
 <header class="top"><div class="wrap">
@@ -104,6 +103,17 @@
   </div>
 
   <!-- State visualisation -->
+  <!-- Live CPU -->
+  <div class="card cpu-card" style="margin-top:14px">
+    <div class="ch"><h2 data-i="cpu.title">Live CPU view</h2><span class="mut" style="font-size:13px" data-i="cpu.hint">Drag the chip to rotate it. Start the simulation to see processes enter the CPU.</span></div>
+    <div class="cpu-lay">
+      <div class="cpu-side"><h4 data-i="cpu.queue">Ready queue</h4><div class="cq" id="cpu-queue"></div></div>
+      <div class="cpu-stage" id="cpu-stage" aria-hidden="true"></div>
+      <div class="cpu-side"><h4 data-i="cpu.done">Finished</h4><div class="cq" id="cpu-done"></div></div>
+    </div>
+    <div class="cpu-info" id="cpu-info" aria-live="polite"></div>
+  </div>
+
   <div class="card" style="margin-top:14px">
     <div class="ch"><h2 data-i="state.title">Process states during the simulation</h2>
       <span class="mut" style="font-size:13px" data-i="state.hint">1 tick = 1 time unit. Every state comes from the real schedule.</span></div>
@@ -146,6 +156,7 @@
     <input type="text" inputmode="numeric" id="quantum2" value="3" style="width:84px">
     <span class="mut" style="font-size:13px" data-i="cmp.same">All four algorithms run on the same process list as the Simulator tab.</span>
   </div>
+  <div class="card mt-card" id="mt-card" style="margin-bottom:14px"><div class="ch"><h2 data-i="mt.title">Compare by metric</h2><div class="seg" id="mt-seg" role="tablist" aria-label="Metric"></div></div><p class="mt-note" id="mt-note"></p><div id="mt-bars"></div></div>
   <div class="card" style="margin-bottom:14px"><div class="ch"><h2 data-i="cmp.tbl">Summary of all algorithms</h2><span class="mut" style="font-size:13px" data-i="cmp.tbl.h">Best value in each column is highlighted. Click a row to open its calculation.</span></div><div class="tscroll"><table id="cmp-table" class="cmp"></table></div></div>
   <div class="barsgrid" id="cmp-bars"></div>
   <div class="card" style="margin-bottom:14px"><div class="ch"><h2 data-i="qs.title">Effect of the time quantum (Round Robin)</h2></div><p class="mut" style="margin:0 0 8px" data-i="qs.p">Tiny quantum: many context switches. Huge quantum: Round Robin behaves like FCFS. Drag the slider to see your process set at each quantum.</p><div class="qs-ctl"><input type="range" id="qs-range" min="1" max="20" value="3"><b class="num" id="qs-val">q = 3</b></div><div id="qs-chart"></div></div>
@@ -297,7 +308,12 @@
 <footer class="foot"><div class="wrap foot-in">
   <div class="foot-brand"><span class="logo" aria-hidden="true"><img src="assets/dino-logo.png" alt=""></span><div><b>CPU LIFE</b><small data-i="foot.tag">See how the CPU schedules every process.</small></div></div>
   <nav class="foot-nav" aria-label="Footer"><button type="button" data-goto="sim" data-i="tab.sim">Simulator</button><button type="button" data-goto="cmp" data-i="tab.cmp">Compare</button><button type="button" data-goto="ctx" data-i="tab.ctx">Queues &amp; Context Switch</button><button type="button" data-goto="lab" data-i="tab.lab">Process Lab</button><button type="button" data-goto="learn" data-i="tab.learn">Learn</button></nav>
-  <div class="foot-copy">© <span id="yr">2026</span> CPU LIFE · <span data-i="foot.rights">All rights reserved</span></div>
+  <div class="foot-team"><h5 data-i="foot.team">Built by</h5><p class="team-hint" data-i="foot.hint">Tap a name to show the university ID</p><div class="team">
+    <button type="button" class="member" aria-expanded="false"><i>AH</i><span class="mi"><b>ALAA HIRZALLAH</b><small class="uid"><em data-i="foot.uid">University ID</em> <code>2024105590</code></small></span></button>
+    <button type="button" class="member" aria-expanded="false"><i>EM</i><span class="mi"><b>EMRAN MAHAFDAH</b><small class="uid"><em data-i="foot.uid">University ID</em> <code>202420288</code></small></span></button>
+    <button type="button" class="member" aria-expanded="false"><i>MA</i><span class="mi"><b>MOHAMAD ELSAYED AHMED</b><small class="uid"><em data-i="foot.uid">University ID</em> <code>202410100</code></small></span></button>
+  </div></div>
+  <div class="foot-copy">© <span id="yr">2026</span> CPU LIFE · Alaa Hirzallah · Emran Mahafdah · Mohamad Elsayed Ahmed · <span data-i="foot.rights">All rights reserved</span></div>
 </div></footer>
 
 <script src="js/scheduler.js"></script>
@@ -308,6 +324,7 @@
 <script src="js/learn.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/ctx.js"></script>
+<script src="js/cpu3d.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/app.js"></script>
 </body>

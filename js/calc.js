@@ -58,6 +58,11 @@
     'crit.rt.d': 'من تقديم الطلب حتى أول استجابة (زمن البدء وليس زمن الانتهاء).', 'crit.rt.f': 'RT = أول تشغيل − AT',
     'crit.live': 'القيمة الحية ({a}):', 'crit.none': 'لا توجد بيانات', 'crit.avg': 'المتوسط'
   };
+  EN['calc.work'] = 'Worked example for {p}'; EN['calc.tap'] = 'Tap a row to see its formulas with the real numbers.'; EN['calc.order'] = 'Order on the CPU:';
+  EN['mt.lower'] = 'Lower is better'; EN['mt.higher'] = 'Higher is better'; EN['mt.tie'] = 'all algorithms tie'; EN['mt.best'] = 'Best'; EN['mt.vs'] = '+{d} vs best';
+  AR2['calc.work'] = 'مثال محسوب للعملية {p}'; AR2['calc.tap'] = 'اضغط على أي صف لترى معادلاته بالأرقام الحقيقية.'; AR2['calc.order'] = 'الترتيب على المعالج:';
+  AR2['mt.lower'] = 'الأقل هو الأفضل'; AR2['mt.higher'] = 'الأعلى هو الأفضل'; AR2['mt.tie'] = 'كل الخوارزميات متساوية'; AR2['mt.best'] = 'الأفضل'; AR2['mt.vs'] = '+{d} عن الأفضل';
+  AR['mt.title'] = 'المقارنة حسب المقياس'; AR['foot.team'] = 'فريق العمل'; AR['foot.uid'] = 'الرقم الجامعي'; AR['foot.hint'] = 'اضغط على الاسم ليظهر الرقم الجامعي';
   var ARall = {}; Object.keys(AR).forEach(function (k) { ARall[k] = AR[k]; }); Object.keys(AR2).forEach(function (k) { ARall[k] = AR2[k]; });
   ARall['foot.tag'] = 'شاهد كيف يجدول المعالج كل عملية.'; ARall['foot.rights'] = 'جميع الحقوق محفوظة';
   I.extend(EN, ARall);
@@ -72,7 +77,8 @@
       '<p><b>' + t('ai.w') + ':</b> ' + t('ai.' + k + '.w') + '</p><p class="g"><b>＋ ' + t('ai.p') + ':</b> ' + t('ai.' + k + '.p') + '</p><p class="r"><b>− ' + t('ai.c') + ':</b> ' + t('ai.' + k + '.c') + '</p>';
   }
 
-  /* ---------- per-algorithm calculations ---------- */
+  /* ---------- per-algorithm calculations (clean) ---------- */
+  var calcPid = null;
   function renderCalc() {
     var all = App.all, tabs = $('calc-tabs'), body = $('calc-body');
     if (App.algo !== lastAlgo) { lastAlgo = App.algo; calcAlgo = App.algo; }
@@ -81,25 +87,49 @@
       return '<button type="button" role="tab" class="stab" aria-selected="' + (k === calcAlgo) + '" data-k="' + k + '">' + V.esc(App.algoName(k)) + '</button>';
     }).join('');
     if (!all) { body.innerHTML = '<div class="empty">' + t('res.empty') + '</div>'; return; }
-    var r = all[calcAlgo], st = r.stats, f = V.fmt, n = r.rows.length, cols = App.colors();
-    var hd = ['th.id', 'th.at', 'th.bt'].concat(calcAlgo === 'priority' ? ['th.pr'] : [], ['th.ct', 'th.tat', 'th.wt', 'th.rt']);
+    var r = all[calcAlgo], st = r.stats, f = V.fmt, n = r.rows.length, cols = App.colors(), pr = calcAlgo === 'priority';
+    if (!r.rows.some(function (x) { return x.id === calcPid; })) calcPid = r.rows[0] ? r.rows[0].id : null;
+    var order = []; r.blocks.forEach(function (b) { if (b.pid && order[order.length - 1] !== b.pid) order.push(b.pid); });
     var rows = r.rows.map(function (x) {
-      var cell = function (v, fm) { return '<td><b>' + v + '</b><small>' + fm + '</small></td>'; };
-      var pr = calcAlgo === 'priority' ? '<td>' + x.priority + (x.agedPr != null && x.agedPr !== x.priority ? '<small>→ ' + x.agedPr + '</small>' : '') + '</td>' : '';
-      return '<tr><td class="l"><i class="dot" style="background:' + cols[x.id] + '"></i>' + V.esc(x.id) + '</td><td>' + x.arrival + '</td><td>' + x.burst + '</td>' + pr +
-        cell(x.completion, '') + cell(x.tat, x.completion + ' − ' + x.arrival) + cell(x.wt, x.tat + ' − ' + x.burst) + cell(x.rt, x.start + ' − ' + x.arrival) + '</tr>';
+      return '<tr data-id="' + V.esc(x.id) + '" class="' + (x.id === calcPid ? 'sel' : '') + '" tabindex="0"><td class="l"><i class="dot" style="background:' + cols[x.id] + '"></i><b>' + V.esc(x.id) + '</b></td><td>' + x.arrival + '</td><td>' + x.burst + '</td>' +
+        (pr ? '<td>' + x.priority + (x.agedPr != null && x.agedPr !== x.priority ? ' → ' + x.agedPr : '') + '</td>' : '') +
+        '<td>' + x.completion + '</td><td class="k">' + x.tat + '</td><td class="k">' + x.wt + '</td><td class="k">' + x.rt + '</td></tr>';
     }).join('');
-    var span = calcAlgo === 'priority' ? 5 : 4;
-    var avg = function (k) { var s = sumOf(r.rows, k); return '<td><b>' + f(s / n) + '</b><small>' + s + ' ÷ ' + n + '</small></td>'; };
-    var chip = function (l, v, fm) { return '<div class="stat"><small>' + l + '</small><b class="num">' + v + '</b><span class="formula">' + fm + '</span></div>'; };
-    body.innerHTML = '<div id="calc-g"></div><div class="legend" id="calc-l"></div>' +
-      (calcAlgo === 'priority' && App.aging ? '<div class="tip">' + t('calc.aged', { n: App.aging }) + '</div>' : '') +
-      '<div class="tscroll"><table class="calc"><thead><tr>' + hd.map(function (k, i) { return '<th' + (i === 0 ? ' class="l"' : '') + ' title="' + V.esc(t(k + '.f')) + '">' + t(k) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows +
-      '<tr class="avg"><td class="l" colspan="' + span + '">' + t('calc.avg') + '</td><td>—</td>' + avg('tat') + avg('wt') + avg('rt') + '</tr></tbody></table></div>' +
-      '<div class="stats" style="margin-top:12px">' + chip(t('stat.atat'), f(st.avgTAT), 'ΣTAT ÷ n') + chip(t('stat.awt'), f(st.avgWT), 'ΣWT ÷ n') + chip(t('stat.art'), f(st.avgRT), 'ΣRT ÷ n') +
-      chip(t('stat.util'), f(st.utilization) + '%', st.busy + ' ÷ ' + r.total) + chip(t('calc.thr'), f(st.throughput), n + ' ÷ ' + r.total + ' ' + t('calc.thr.u')) + '</div>';
+    var hd = ['th.id', 'th.at', 'th.bt'].concat(pr ? ['th.pr'] : [], ['th.ct', 'th.tat', 'th.wt', 'th.rt']);
+    var sel = r.rows.filter(function (x) { return x.id === calcPid; })[0];
+    var work = sel ? '<div class="work"><h4>' + t('calc.work', { p: V.esc(sel.id) }) + '</h4><code>TAT = CT − AT = ' + sel.completion + ' − ' + sel.arrival + ' = <b>' + sel.tat + '</b></code><code>WT&nbsp; = TAT − BT = ' + sel.tat + ' − ' + sel.burst + ' = <b>' + sel.wt + '</b></code><code>RT&nbsp; = start − AT = ' + sel.start + ' − ' + sel.arrival + ' = <b>' + sel.rt + '</b></code></div>' : '';
+    var avg = function (l, k) { var s = sumOf(r.rows, k); return '<div class="avg"><small>' + l + '</small><b>' + f(s / n) + '</b><span>' + r.rows.map(function (x) { return x[k]; }).join(' + ') + ' ÷ ' + n + '</span></div>'; };
+    body.innerHTML = '<p class="calc-rule"><span class="tag">' + t(S.ALGORITHMS[calcAlgo].preemptive ? 'ai.pre' : 'ai.non') + '</span><span>' + t('ai.' + calcAlgo + '.w') + '</span></p>' +
+      '<div class="calc-order"><small>' + t('calc.order') + '</small>' + order.map(function (id, i) { return (i ? '<span class="ar">→</span>' : '') + '<span class="o" style="background:' + cols[id] + '">' + V.esc(id) + '</span>'; }).join('') + '</div>' +
+      '<div id="calc-g"></div><div class="legend" id="calc-l"></div>' +
+      (pr && App.aging ? '<div class="tip">' + t('calc.aged', { n: App.aging }) + '</div>' : '') +
+      '<div class="tscroll" style="margin-top:10px"><table class="calc simple"><thead><tr>' + hd.map(function (k, i) { return '<th' + (i === 0 ? ' class="l"' : '') + ' title="' + V.esc(t(k + '.f')) + '">' + t(k) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="mut" style="margin:6px 2px 0;font-size:13px">' + t('calc.tap') + '</p>' + work +
+      '<div class="avgs">' + avg(t('stat.atat'), 'tat') + avg(t('stat.awt'), 'wt') + avg(t('stat.art'), 'rt') + '</div>' +
+      '<div class="minis"><span>' + t('stat.util') + ': <b>' + f(st.utilization) + '%</b> (' + st.busy + '/' + r.total + ')</span><span>' + t('calc.thr') + ': <b>' + f(st.throughput) + '</b> (' + n + '/' + r.total + ')</span><span>' + t('stat.cs') + ': <b>' + st.contextSwitches + '</b></span></div>';
     V.renderGantt($('calc-g'), r, { colors: cols, idleLabel: t('gantt.idle') });
     V.renderLegend($('calc-l'), App.procs, cols);
+  }
+
+  /* ---------- compare by metric ---------- */
+  var mKey = 'avgWT';
+  var METRICS = [['avgWT', 'th.wt', 1, 'avg'], ['avgTAT', 'th.tat', 1, 'avg'], ['avgRT', 'th.rt', 1, 'avg'], ['utilization', 'stat.util', 0, ''], ['throughput', 'calc.thr', 0, ''], ['contextSwitches', 'cmp.col.cs', 1, '']];
+  function mLabel(m) { return (m[3] ? t('crit.avg') + ' ' : '') + t(m[1]); }
+  function renderMetric() {
+    var seg = $('mt-seg'); if (!seg) return;
+    seg.innerHTML = METRICS.map(function (m) { return '<button type="button" role="tab" data-k="' + m[0] + '" aria-selected="' + (m[0] === mKey) + '">' + V.esc(mLabel(m)) + '</button>'; }).join('');
+    var all = App.all, bars = $('mt-bars'), note = $('mt-note'), m = METRICS.filter(function (x) { return x[0] === mKey; })[0];
+    if (!all) { bars.innerHTML = '<div class="empty">' + t('res.empty') + '</div>'; note.textContent = ''; return; }
+    var low = m[2], f = V.fmt, keys = S.ALGO_ORDER.slice(), val = function (k) { return all[k].stats[mKey]; };
+    keys.sort(function (a, b) { return low ? val(a) - val(b) : val(b) - val(a); });
+    var best = val(keys[0]), mx = Math.max.apply(null, keys.map(val)) || 1, tie = keys.every(function (k) { return Math.abs(val(k) - best) < 1e-9; });
+    note.textContent = t(low ? 'mt.lower' : 'mt.higher') + (tie ? ' · ' + t('mt.tie') : '');
+    bars.innerHTML = keys.map(function (k, i) {
+      var v = val(k), isBest = Math.abs(v - best) < 1e-9, d = Math.abs(v - best);
+      return '<div class="mt-row' + (isBest && !tie ? ' best' : '') + '"><span class="mt-rank">' + (isBest && !tie ? '★' : i + 1) + '</span><span class="mt-name">' + V.esc(App.algoName(k)) + '</span>' +
+        '<div class="mt-track"><div class="mt-fill" style="width:' + Math.max(4, v / mx * 100) + '%"></div></div>' +
+        '<span class="mt-val">' + f(v) + (mKey === 'utilization' ? '%' : '') + '<small>' + (isBest ? t('mt.best') : t('mt.vs', { d: f(d) })) + '</small></span></div>';
+    }).join('');
   }
 
   /* ---------- compare: summary table ---------- */
@@ -148,13 +178,16 @@
       (critKey === 'tat' || critKey === 'wt' || critKey === 'rt' ? ' <span class="mut">(' + t('crit.avg') + ')</span>' : '');
   }
 
-  function renderAllExtra() { renderInfo(); renderCalc(); renderCmp(); renderSweep(); renderCrit(); }
+  function renderAllExtra() { renderInfo(); renderCalc(); renderMetric(); renderCmp(); renderSweep(); renderCrit(); }
 
   App.initCalc = function () {
     $('yr').textContent = new Date().getFullYear();
     $('calc-tabs').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) { calcAlgo = b.dataset.k; renderCalc(); } };
     $('cmp-table').addEventListener('click', function (e) { var r = e.target.closest('tr[data-k]'); if (r) { calcAlgo = r.dataset.k; renderCalc(); App.showTab('sim'); setTimeout(function () { scrollTo('calc'); }, 60); } });
+    [].forEach.call(document.querySelectorAll('.member'), function (m) { m.onclick = function () { var o = m.classList.toggle('open'); m.setAttribute('aria-expanded', o); }; });
     $('qs-range').oninput = renderSweep;
+    $('mt-seg').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) { mKey = b.dataset.k; renderMetric(); } };
+    $('calc-body').addEventListener('click', function (e) { var r = e.target.closest('tr[data-id]'); if (r) { calcPid = r.dataset.id; renderCalc(); } });
     $('crit').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) { critKey = b.dataset.k; renderCrit(); } };
     [].forEach.call(document.querySelectorAll('.steps4 li'), function (li) { li.onclick = function () { scrollTo(li.dataset.go); }; });
     App.on('data', renderAllExtra); App.on('lang', renderAllExtra); App.on('sim', renderInfo);

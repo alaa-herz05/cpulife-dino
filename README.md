@@ -40,7 +40,7 @@ Add processes, pick an algorithm, watch the CPU decide, and read every number wo
   </tr>
 </table>
 
-Azure is the face of the app: it floats in the 3D hero of the main screen and its head is the logo. The theme is a fixed navy palette built around **`#142D4E`**, and the background is a set of four 3D dinosaurs (stegosaurus, sauropod, T-rex and pterodactyl) designed as SVG for this project.
+Azure is the face of the app: it floats in the 3D hero of the main screen and its head is the logo. The theme is a fixed navy palette built around **`#142D4E`**, on a plain, clean background.
 
 ---
 
@@ -62,7 +62,11 @@ The CPU can run only one process at a time, so the operating system must constan
 ### Step-by-step calculations
 Each algorithm is calculated **on its own**, with its own tab, Gantt chart and table showing **CT, TAT, WT and RT for every process**, the working shown under each number (for example `TAT = 23 − 3`), the averages with their sums, **throughput** and **CPU utilization**.
 
+### Live CPU view
+A 3D processor chip you can drag and rotate. The running process lights the die in its own colour, the ready queue and the finished shelf update on every tick, and context switches are explained as they happen.
+
 ### Compare
+- **Compare by metric:** pick WT, TAT, RT, utilization, throughput or context switches and see all four algorithms ranked, with the winner and the gap to the best.
 - Summary table of all algorithms with the best value in every column highlighted. Click a row to open its full calculation.
 - Bar charts for average waiting, turnaround and response time and CPU utilization.
 - **Quantum explorer:** drag a slider to see how the Round Robin quantum changes waiting time, response time and context switches.
@@ -72,7 +76,7 @@ Each algorithm is calculated **on its own**, with its own tab, Gantt chart and t
 - Queues and context-switch visualisation, a process lab (`fork`, `exec`, `wait`, `exit`, zombies and orphans), process states, PCB, memory layout and IPC demos.
 
 ### Experience
-- 3D dinosaur hero, parallax-free floating background dinosaurs, 3D buttons and cards.
+- 3D dinosaur hero, 3D buttons and cards.
 - Full **English / Arabic** support with right-to-left layout.
 - Responsive for desktop, tablet and phone. Works fully **offline** (fonts are bundled).
 
@@ -134,7 +138,7 @@ cpu-life/
 │   ├── gantt.js          # Gantt rendering
 │   ├── ctx.js · lab.js · learn.js
 │   └── i18n.js           # English / Arabic
-├── assets/               # Azure mascot, 3D background dinosaurs (SVG), README art
+├── assets/               # Azure mascot, README art
 ├── fonts/                # bundled fonts for offline use
 └── tests/scheduler.test.js
 ```
@@ -148,6 +152,14 @@ cpu-life/
 ---
 
 <div align="center">
+
+## Team
+
+| | |
+|---|---|
+| **ALAA HIRZALLAH** | Programmer |
+| **EMRAN MAHAFDAH** | Team member |
+| **MOHAMAD ELSAYED AHMED** | Team member |
 
 **Programmed by Alaa Hirzallah**
 
