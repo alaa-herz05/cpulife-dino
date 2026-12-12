@@ -15,6 +15,7 @@
     procs: [],            // [{id, arrival, burst, priority, ci}]  ci = colour index
     algo: 'fcfs',
     quantum: 3,
+    aging: 0,
     result: null,         // Scheduler.simulate() result for the selected algorithm
     all: null,            // Scheduler.compareAll() result (all four algorithms)
     sim: { status: 'idle', T: 0, timer: null, log: [], prev: null },
@@ -38,7 +39,12 @@
     { key: 'idle', rows: [['P1', 1, 4, 2], ['P2', 2, 3, 1], ['P3', 12, 2, 3], ['P4', 13, 1, 1]] },
     { key: 'equal', rows: [['P1', 0, 6, 2], ['P2', 0, 2, 4], ['P3', 0, 8, 1], ['P4', 0, 3, 3], ['P5', 0, 4, 2]] },
     { key: 'convoy', rows: [['P1', 0, 20, 2], ['P2', 1, 2, 1], ['P3', 2, 2, 3], ['P4', 3, 2, 2]] },
-    { key: 'single', rows: [['P1', 0, 5, 1]] }
+    { key: 'single', rows: [['P1', 0, 5, 1]] },
+    { key: 'bkfcfs', rows: [['P1', 0, 24, 1], ['P2', 0, 3, 2], ['P3', 0, 3, 3]] },
+    { key: 'bksjf', rows: [['P1', 0, 6, 1], ['P2', 0, 8, 2], ['P3', 0, 7, 3], ['P4', 0, 3, 4]] },
+    { key: 'bkrr', q: 4, rows: [['P1', 0, 24, 1], ['P2', 0, 3, 2], ['P3', 0, 3, 3]] },
+    { key: 'bkpr', rows: [['P1', 0, 10, 3], ['P2', 0, 1, 1], ['P3', 0, 2, 4], ['P4', 0, 1, 5], ['P5', 0, 5, 2]] },
+    { key: 'starve', rows: [['P1', 0, 6, 9], ['P2', 1, 4, 1], ['P3', 2, 4, 1], ['P4', 3, 4, 1], ['P5', 4, 4, 1]] }
   ];
   var SPEED_MS = { 1: 1400, 2: 900, 3: 550, 4: 300, 5: 140 };
 
@@ -53,7 +59,7 @@
     stopTimer();
     App.sim.status = 'idle'; App.sim.T = 0; App.sim.log = []; App.sim.prev = null;
     if (App.procs.length) {
-      App.all = S.compareAll(App.procs, App.quantum);
+      App.all = S.compareAll(App.procs, App.quantum, { aging: App.aging });
       App.result = App.all[App.algo];
     } else { App.all = null; App.result = null; }
     renderAll();
@@ -149,6 +155,7 @@
   function loadSample() {
     var s = SAMPLES[+$('sample-sel').value];
     App.procs = []; s.rows.forEach(function (r) { addProcess(r[0], r[1], r[2], r[3]); });
+    if (s.q) { App.quantum = s.q; $('quantum').value = s.q; $('quantum2').value = s.q; }
     say('proc-msg', 'okk', 'ok.sample', { name: t('sample.' + s.key) });
     renderTable(); recompute();
   }
@@ -161,8 +168,13 @@
       var on = b.dataset.algo === key; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
     });
     ['quantum', 'quantum2'].forEach(function (id) { $(id).disabled = key !== 'rr' && id === 'quantum'; });
-    markPriorityColumn();
+    markPriorityColumn(); $('age-row').style.display = key === 'priority' ? '' : 'none';
     recompute();
+  }
+  function onAging(e) {
+    var v = S.parseInteger(e.target.value), bad = !(v >= 0 && v <= 20);
+    e.target.classList.toggle('bad', bad); if (bad) return;
+    if (v !== App.aging) { App.aging = v; recompute(); }
   }
   function onQuantum(e) {
     var src = e.target, v = S.parseInteger(src.value), err = S.validateField('quantum', v);
@@ -308,6 +320,7 @@
       };
     });
     ['quantum', 'quantum2'].forEach(function (id) { $(id).addEventListener('input', onQuantum); $(id).addEventListener('blur', onQuantumBlur); });
+    $('aging').addEventListener('input', onAging);
     $('c-start').onclick = simStart; $('c-pause').onclick = simPause; $('c-resume').onclick = simResume;
     $('c-step').onclick = simStep; $('c-reset').onclick = simReset;
     $('speed').oninput = function () { $('speed-v').textContent = this.value + '×'; if (App.sim.status === 'running') startTimer(); };

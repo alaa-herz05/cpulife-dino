@@ -42,7 +42,7 @@
     var cols = App.colors();
     $('cmp-cards').innerHTML = keys.map(function (k) {
       var s = all[k].stats, win = winners.indexOf(k) >= 0;
-      return '<div class="card acard' + (win ? ' win' : '') + '"><div class="ah"><h3 style="margin:0">' + V.esc(App.algoName(k)) + '</h3>' +
+      return '<div data-k="' + k + '" class="card acard' + (win ? ' win' : '') + '"><div class="ah"><h3 style="margin:0">' + V.esc(App.algoName(k)) + '</h3>' +
         (win ? '<span class="crown">★ ' + t('cmp.lowest') + '</span>' : '') + '</div>' +
         '<div class="mini"><div><small>WT</small><b>' + f(s.avgWT) + '</b></div><div><small>TAT</small><b>' + f(s.avgTAT) + '</b></div><div><small>RT</small><b>' + f(s.avgRT) + '</b></div><div><small>CPU</small><b>' + f(s.utilization) + '%</b></div></div>' +
         '<div class="ghost" data-a="' + k + '"></div><div class="mut" style="font-size:12.5px;margin-top:6px">' + t('stat.cs') + ': <b class="num">' + s.contextSwitches + '</b></div></div>';

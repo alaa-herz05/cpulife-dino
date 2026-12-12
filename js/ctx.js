@@ -1,6 +1,6 @@
 /* ==========================================================================
    ctx.js - "Queues & Context Switch" tab.
-   Two interactive pieces ported from the Chapter 3 study guide:
+   Two interactive pieces for the scheduling simulator:
      1. Follow one process through the scheduling queues (queueing diagram).
      2. Context switch timeline (P0 -> OS -> P1 -> OS -> P0).
    Fully bilingual (English / Arabic) through I18N.extend.
@@ -88,7 +88,7 @@
   var QK = ['admit', 'disp', 'e0', 'e1', 'e2', 'e3', 'exit', 'done', 'reset'];
 
   function queueSvg() {
-    var s = '<svg class="qs" viewBox="0 0 760 320" role="img" aria-label="Process scheduling queues"><defs><marker id="qh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a794c4"/></marker></defs>';
+    var s = '<svg class="qs" viewBox="0 0 760 320" role="img" aria-label="Process scheduling queues"><defs><marker id="qh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9db6d4"/></marker></defs>';
     var ln = function (d, m) { return '<path class="ql" d="' + d + '"' + (m ? ' marker-end="url(#qh)"' : '') + '/>'; };
     var bx = function (id, x, y, w, txt) { return '<g class="qb" id="' + id + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="38" rx="5"/><text x="' + (x + w / 2) + '" y="' + (y + 24) + '" text-anchor="middle">' + txt + '</text></g>'; };
     s += bx('q-job', 10, 23, 100, 'Job queue') + bx('q-rdy', 200, 23, 130, 'ready queue') + '<g class="qb" id="q-cpu"><circle cx="480" cy="42" r="30"/><text x="480" y="47" text-anchor="middle">CPU</text></g>';
@@ -164,7 +164,7 @@
     var b = function (k, c, x, y, h) { return '<rect class="cs-e ' + c + '" data-k="' + k + '" x="' + x + '" y="' + y + '" width="14" height="' + h + '" rx="3"/>'; };
     var o = function (k, y, txt) { return '<g class="cs-e ov" data-k="' + k + '"><rect x="270" y="' + y + '" width="180" height="34" rx="6"/><text x="360" y="' + (y + 22) + '" text-anchor="middle">' + txt + '</text></g>'; };
     var a = function (k, d, txt, x, y, an) { return '<g class="cs-e ar" data-k="' + k + '"><path d="' + d + '" marker-end="url(#csh)"/>' + (txt ? '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '">' + txt + '</text>' : '') + '</g>'; };
-    return '<svg class="cs" viewBox="0 0 720 450" role="img" aria-label="Context switch timeline"><defs><marker id="csh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffb454"/></marker></defs>' +
+    return '<svg class="cs" viewBox="0 0 720 450" role="img" aria-label="Context switch timeline"><defs><marker id="csh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd04a"/></marker></defs>' +
       '<text class="ln" x="117" y="24" text-anchor="middle">' + t('cs.svg.0') + '</text><text class="ln" x="360" y="24" text-anchor="middle">' + t('cs.svg.1') + '</text><text class="ln" x="617" y="24" text-anchor="middle">' + t('cs.svg.2') + '</text>' +
       b(0, 'ex', 110, 50, 80) + b(0, 'id', 610, 50, 175) + b(2, 'id', 110, 130, 265) + b(4, 'ex', 610, 225, 75) + b(5, 'id', 610, 300, 95) + b(7, 'ex', 110, 395, 45) +
       a(1, 'M126 130L268 162', t('cs.svg.int'), 130, 118, 'start') + o(2, 150, t('cs.svg.s0')) + o(3, 196, t('cs.svg.r1')) + a(3, 'M450 213L606 228') +

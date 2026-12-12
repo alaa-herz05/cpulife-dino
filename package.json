@@ -1,0 +1,9 @@
+{
+  "name": "cpu-life",
+  "version": "1.0.0",
+  "description": "Interactive CPU scheduling simulator (FCFS, SJF, Priority, Round Robin) with Gantt charts, step-by-step TAT/WT/RT calculations and a 3D dinosaur theme. English / Arabic.",
+  "keywords": ["cpu-scheduling", "operating-systems", "fcfs", "sjf", "round-robin", "priority-scheduling", "gantt-chart", "simulator", "education"],
+  "author": "Alaa Hirzallah",
+  "license": "MIT",
+  "scripts": { "test": "node tests/scheduler.test.js" }
+}

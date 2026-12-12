@@ -3,18 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Process Management &amp; CPU Scheduling Simulator</title>
+<title>CPU LIFE · CPU Scheduling Simulator</title>
 <link rel="stylesheet" href="css/fonts.css">
+<meta name="theme-color" content="#142D4E">
+<link rel="icon" href="assets/dino-logo.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="bg-dinos" aria-hidden="true"><img class="bgd" style="--x:2%;--y:60%;--w:30vw;--o:.34;--f:1;--r:-3deg;--t:19s" src="assets/bg-stego.svg" alt=""><img class="bgd" style="--x:58%;--y:2%;--w:24vw;--o:.30;--f:-1;--r:2deg;--t:23s" src="assets/bg-ptero.svg" alt=""><img class="bgd" style="--x:60%;--y:58%;--w:30vw;--o:.30;--f:1;--r:2deg;--t:27s" src="assets/bg-trex.svg" alt=""><img class="bgd" style="--x:-4%;--y:2%;--w:26vw;--o:.24;--f:1;--r:-6deg;--t:31s" src="assets/bg-sauro.svg" alt=""><img class="bgd" style="--x:74%;--y:30%;--w:18vw;--o:.2;--f:-1;--r:5deg;--t:29s" src="assets/bg-stego.svg" alt=""><img class="bgd" style="--x:28%;--y:30%;--w:15vw;--o:.16;--f:-1;--r:-3deg;--t:35s" src="assets/bg-trex.svg" alt=""></div>
 
 
 <header class="top"><div class="wrap">
   <div class="brand">
-    <div class="logo" aria-hidden="true">OS</div>
-    <div><h1 data-i="app.title">PROCESS MANAGEMENT &amp; CPU SCHEDULING SIMULATOR</h1>
-    <p data-i="app.sub">Processes</p></div>
+    <div class="logo" aria-hidden="true"><img src="assets/dino-logo.png" alt=""></div>
+    <div><h1 data-i="app.title">CPU LIFE</h1>
+    <p data-i="app.sub">CPU Scheduling Simulator</p></div>
   </div>
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tbn" role="tab" id="tb-sim" data-tab="sim" aria-controls="p-sim" aria-selected="true" data-i="tab.sim">Simulator</button>
@@ -22,7 +25,6 @@
     <button class="tbn" role="tab" id="tb-ctx" data-tab="ctx" aria-controls="p-ctx" aria-selected="false" data-i="tab.ctx">Queues &amp; Context Switch</button>
     <button class="tbn" role="tab" id="tb-lab" data-tab="lab" aria-controls="p-lab" aria-selected="false" data-i="tab.lab">Process Lab</button>
     <button class="tbn" role="tab" id="tb-learn" data-tab="learn" aria-controls="p-learn" aria-selected="false" data-i="tab.learn">Learn</button>
-    <button class="tbn" role="tab" id="tb-quiz" data-tab="quiz" aria-controls="p-quiz" aria-selected="false" data-i="tab.quiz">Quiz</button>
   </div>
   <button class="btn o s" id="lang" type="button">العربية</button>
 </div></header>
@@ -31,6 +33,15 @@
 
 
 <section class="panel on" id="p-sim" role="tabpanel" aria-labelledby="tb-sim">
+<section class="hero" id="hero">
+  <div class="hero-txt">
+    <span class="eyebrow" data-i="hero.eye">CPU Scheduling Simulator</span>
+    <h2 data-i="hero.h">CPU Scheduling, visualised</h2>
+    <p data-i="hero.p">Add processes, pick an algorithm and watch the CPU decide. Every number (CT, TAT, WT, RT) is calculated for you, step by step.</p>
+    <ol class="steps4"><li data-go="p-sim"><b>1</b><span data-i="hero.s1">Add processes</span></li><li data-go="algos"><b>2</b><span data-i="hero.s2">Choose an algorithm</span></li><li data-go="c-start"><b>3</b><span data-i="hero.s3">Press Start</span></li><li data-go="calc"><b>4</b><span data-i="hero.s4">Read the calculations</span></li></ol>
+  </div>
+  <div class="hero-3d" id="hero3d" aria-hidden="true"><div class="disc"></div><div class="stage" id="stage"><img class="dn" data-p="0" src="assets/dino-blue.png" alt="Azure"></div><div class="floor"></div></div>
+</section>
 
 
   <div class="dash" aria-live="polite">
@@ -76,7 +87,9 @@
       </div>
       <div class="qrow"><label for="quantum" data-i="q.label">Time quantum</label><input type="text" inputmode="numeric" id="quantum" value="3">
         <i class="info" tabindex="0" data-tip="Used by Round Robin only. A whole number from 1 to 50." data-i-tip="tip.quantum">i</i></div>
+      <div class="qrow" id="age-row"><label for="aging" data-i="age.label">Aging every</label><input type="text" inputmode="numeric" id="aging" value="0" aria-label="aging"><span class="mut" data-i="age.unit">time units (0 = off)</span><i class="info" tabindex="0" data-tip="Priority scheduling can starve low-priority processes. Aging raises the priority of a waiting process by 1 every N time units." data-i-tip="tip.aging">i</i></div>
       <div class="msg-line" id="q-msg" role="status"></div>
+      <div class="algoinfo" id="algoinfo" aria-live="polite"></div>
 
       <div class="ctrls">
         <button class="btn" id="c-start" type="button" data-i="c.start">▶ Start</button>
@@ -106,6 +119,11 @@
     <div class="legend" id="gantt-legend"></div>
   </div>
 
+  <div class="card" style="margin-top:14px" id="calc">
+    <div class="ch"><h2 data-i="calc.title">Step-by-step calculations (each algorithm on its own)</h2></div>
+    <div class="subtabs" id="calc-tabs" role="tablist"></div>
+    <div id="calc-body"></div>
+  </div>
 
   <div class="card" style="margin-top:14px">
     <div class="ch"><h2 data-i="res.title">Performance results</h2></div>
@@ -128,7 +146,9 @@
     <input type="text" inputmode="numeric" id="quantum2" value="3" style="width:84px">
     <span class="mut" style="font-size:13px" data-i="cmp.same">All four algorithms run on the same process list as the Simulator tab.</span>
   </div>
+  <div class="card" style="margin-bottom:14px"><div class="ch"><h2 data-i="cmp.tbl">Summary of all algorithms</h2><span class="mut" style="font-size:13px" data-i="cmp.tbl.h">Best value in each column is highlighted. Click a row to open its calculation.</span></div><div class="tscroll"><table id="cmp-table" class="cmp"></table></div></div>
   <div class="barsgrid" id="cmp-bars"></div>
+  <div class="card" style="margin-bottom:14px"><div class="ch"><h2 data-i="qs.title">Effect of the time quantum (Round Robin)</h2></div><p class="mut" style="margin:0 0 8px" data-i="qs.p">Tiny quantum: many context switches. Huge quantum: Round Robin behaves like FCFS. Drag the slider to see your process set at each quantum.</p><div class="qs-ctl"><input type="range" id="qs-range" min="1" max="20" value="3"><b class="num" id="qs-val">q = 3</b></div><div id="qs-chart"></div></div>
   <div class="grid4" id="cmp-cards"></div>
 </section>
 
@@ -188,6 +208,18 @@
 
 
 <section class="panel" id="p-learn" role="tabpanel" aria-labelledby="tb-learn">
+
+  <details class="acc" open><summary data-i="c5.t">★ CPU Scheduling (interactive summary)</summary><div class="body">
+    <p style="margin-top:0" data-i="c5.p">CPU scheduling decides which process in the ready queue gets the CPU core. These notes assume a single core, so only one process runs at a time. Tap a criterion to see its formula and the live value from your simulation.</p>
+    <div class="crit" id="crit"></div><div class="tip" id="crit-msg"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><h3>FCFS</h3><span data-i="c5.fcfs">The process that requests the CPU first gets it first. A FIFO queue: new PCBs join the tail, the CPU takes the head. Simple, but suffers from the <b>convoy effect</b> when a long job is first.</span></div>
+      <div class="card"><h3>SJF</h3><span data-i="c5.sjf">The CPU goes to the process with the smallest next CPU burst; ties are broken by FCFS. It gives the minimum average waiting time. SJF is a priority algorithm where priority = inverse of the predicted burst.</span></div>
+      <div class="card"><h3>Round Robin</h3><span data-i="c5.rr">FCFS plus preemption. The ready queue is circular and each process runs at most one time quantum (usually 10 to 100 ms) in a row. A burst longer than q is preempted and sent to the back.</span></div>
+      <div class="card"><h3>Priority</h3><span data-i="c5.pr">The CPU goes to the highest priority; equal priorities are FCFS. Problem: <b>starvation</b> (indefinite blocking) of low-priority processes. Solution: <b>aging</b>, gradually raising the priority of long-waiting processes.</span></div>
+    </div>
+    <div class="row-c" style="margin-top:12px"><button class="btn" type="button" data-goto="sim" data-i="c5.try">Try the classic examples in the Simulator →</button></div>
+  </div></details>
 
   <details class="acc" open><summary data-i="l1.t">1 · Process concept and memory layout</summary><div class="body">
     <p style="margin-top:0" data-i="l1.p">A <b>process</b> is a <b>program in execution</b>. A program is a passive file on disk; it becomes a process when it is loaded into memory.</p>
@@ -261,18 +293,12 @@
 </section>
 
 
-<section class="panel" id="p-quiz" role="tabpanel" aria-labelledby="tb-quiz">
-  <div class="card">
-    <div class="ch"><h2 data-i="quiz.title">Quiz: Processes and CPU Scheduling</h2>
-      <button class="btn o s" id="q-reset" type="button" data-i="quiz.reset">Reset quiz</button></div>
-    <div><span id="score">0 / 0</span> <span class="mut" id="q-prog"></span></div>
-    <div class="qbar"><i id="q-bar"></i></div>
-    <div id="q-box"></div>
-  </div>
-</section>
-
 </main>
-<footer class="wrap" style="text-align:center;color:var(--mut);padding:10px 18px 40px;font-size:13px" >OS Project</footer>
+<footer class="foot"><div class="wrap foot-in">
+  <div class="foot-brand"><span class="logo" aria-hidden="true"><img src="assets/dino-logo.png" alt=""></span><div><b>CPU LIFE</b><small data-i="foot.tag">See how the CPU schedules every process.</small></div></div>
+  <nav class="foot-nav" aria-label="Footer"><button type="button" data-goto="sim" data-i="tab.sim">Simulator</button><button type="button" data-goto="cmp" data-i="tab.cmp">Compare</button><button type="button" data-goto="ctx" data-i="tab.ctx">Queues &amp; Context Switch</button><button type="button" data-goto="lab" data-i="tab.lab">Process Lab</button><button type="button" data-goto="learn" data-i="tab.learn">Learn</button></nav>
+  <div class="foot-copy">© <span id="yr">2026</span> CPU LIFE · <span data-i="foot.rights">All rights reserved</span></div>
+</div></footer>
 
 <script src="js/scheduler.js"></script>
 <script src="js/i18n.js"></script>
@@ -282,7 +308,7 @@
 <script src="js/learn.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/ctx.js"></script>
-<script src="js/quiz.js"></script>
+<script src="js/calc.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

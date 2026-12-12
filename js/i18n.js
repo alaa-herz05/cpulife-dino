@@ -12,8 +12,8 @@
 
   /* ---------------- Arabic: static (data-i) ---------------- */
   var AR_STATIC = {
-    'app.title': 'محاكي إدارة العمليات وجدولة المعالج',
-    'app.sub': 'نظم التشغيل · الفصل 3: العمليات',
+    'app.title': 'CPU LIFE',
+    'app.sub': 'محاكي جدولة المعالج',
     'tab.sim': 'المحاكي', 'tab.cmp': 'المقارنة', 'tab.lab': 'مختبر العمليات', 'tab.learn': 'تعلّم', 'tab.quiz': 'اختبار',
     'dash.total': 'إجمالي العمليات', 'dash.ready': 'جاهزة (Ready)', 'dash.running': 'قيد التشغيل', 'dash.waiting': 'انتظار (I/O)', 'dash.done': 'مكتملة', 'dash.algo': 'الخوارزمية',
     'proc.title': 'العمليات', 'f.at': 'الوصول', 'f.bt': 'Burst', 'f.pr': 'الأولوية',
@@ -220,7 +220,7 @@
     [].forEach.call(document.querySelectorAll('[data-i]'), function (el) { el.innerHTML = t(el.dataset.i); });
     [].forEach.call(document.querySelectorAll('[data-i-tip]'), function (el) { el.setAttribute('data-tip', t(el.dataset.iTip)); });
     var h = document.documentElement; h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.title = lang === 'ar' ? 'محاكي إدارة العمليات وجدولة المعالج' : 'Process Management & CPU Scheduling Simulator';
+    document.title = lang === 'ar' ? 'CPU LIFE · محاكي جدولة المعالج' : 'CPU LIFE · CPU Scheduling Simulator';
     var b = document.getElementById('lang'); if (b) b.textContent = lang === 'ar' ? 'English' : 'العربية';
   }
 

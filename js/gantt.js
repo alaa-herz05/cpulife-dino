@@ -6,8 +6,7 @@
   'use strict';
 
   // Light tones so dark text stays readable on every block.
-  var PALETTE = ['#b58cff', '#ffb454', '#4ade80', '#38bdf8', '#ff7a9a', '#f0abfc',
-                 '#fde047', '#2dd4bf', '#fb923c', '#bef264', '#93a5ff', '#fca5a5'];
+  var PALETTE = ['#5cc8ff', '#ffd04a', '#4fd1a1', '#ff8a65', '#9be564', '#3da5e8', '#f6e27a', '#2dd4bf', '#ffab5e', '#8fd3ff', '#c5e063', '#ff9d85'];
 
   function fmt(n) { return String(+Number(n).toFixed(2)); }
 
@@ -37,7 +36,7 @@
       var range = w >= (opts.compact ? 30 : 44) ? '<small>' + b.start + '–' + end + '</small>' : '';
       var isNow = opts.upto != null && upto < total && end === upto && b.end > upto;
       blocks += '<div class="gb' + (b.pid === null ? ' idle' : '') + (isNow ? ' now' : '') + '" style="left:' + left + '%;width:' + width + '%' +
-        (b.pid === null ? '' : ';background:' + (colors[b.pid] || '#b58cff')) + '" title="' + label + ' [' + b.start + ', ' + end + ')">' +
+        (b.pid === null ? '' : ';background:' + (colors[b.pid] || '#5cc8ff')) + '" title="' + label + ' [' + b.start + ', ' + end + ')">' +
         (w >= 16 || b.pid !== null ? '<span>' + label + '</span>' : '') + range + '</div>';
       [b.start, end].forEach(function (tm) { if (ticks.indexOf(tm) < 0) ticks.push(tm); });
     });

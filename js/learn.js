@@ -31,7 +31,7 @@
   var TRANS = [['new>ready', 'admit'], ['ready>run', 'dispatch'], ['run>ready', 'interrupt'], ['run>wait', 'wait'], ['wait>ready', 'io'], ['run>term', 'exit']];
 
   function drawDiagram() {
-    var s = '<svg viewBox="0 0 760 330" role="img" aria-label="Process state diagram"><defs><marker id="dh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a794c4"/></marker></defs>';
+    var s = '<svg viewBox="0 0 760 330" role="img" aria-label="Process state diagram"><defs><marker id="dh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9db6d4"/></marker></defs>';
     EDGES.forEach(function (e) {
       s += '<g class="ed" data-t="' + e[0] + '" tabindex="0" role="button" aria-label="' + e[2] + '"><path class="l" d="' + e[1] + '" marker-end="url(#dh)"/><path class="h" d="' + e[1] + '"/><text x="' + e[3] + '" y="' + e[4] + '" text-anchor="' + e[5] + '">' + e[2] + '</text></g>';
     });
