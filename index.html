@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CPU LIFE · CPU Scheduling Simulator</title>
 <link rel="stylesheet" href="css/fonts.css">
-<meta name="theme-color" content="#142D4E">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/dino-logo.png">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -21,9 +21,8 @@
   <div class="tabs" role="tablist" aria-label="Sections">
     <button class="tbn" role="tab" id="tb-sim" data-tab="sim" aria-controls="p-sim" aria-selected="true" data-i="tab.sim">Simulator</button>
     <button class="tbn" role="tab" id="tb-cmp" data-tab="cmp" aria-controls="p-cmp" aria-selected="false" data-i="tab.cmp">Compare</button>
-    <button class="tbn" role="tab" id="tb-ctx" data-tab="ctx" aria-controls="p-ctx" aria-selected="false" data-i="tab.ctx">Queues &amp; Context Switch</button>
+    <button class="tbn" role="tab" id="tb-ctx" data-tab="ctx" aria-controls="p-ctx" aria-selected="false" data-i="tab.ctx">Context Switch</button>
     <button class="tbn" role="tab" id="tb-lab" data-tab="lab" aria-controls="p-lab" aria-selected="false" data-i="tab.lab">Process Lab</button>
-    <button class="tbn" role="tab" id="tb-learn" data-tab="learn" aria-controls="p-learn" aria-selected="false" data-i="tab.learn">Learn</button>
   </div>
   <button class="btn o s" id="lang" type="button">العربية</button>
 </div></header>
@@ -32,27 +31,6 @@
 
 
 <section class="panel on" id="p-sim" role="tabpanel" aria-labelledby="tb-sim">
-<section class="hero" id="hero">
-  <div class="hero-txt">
-    <span class="eyebrow" data-i="hero.eye">CPU Scheduling Simulator</span>
-    <h2 data-i="hero.h">CPU Scheduling, visualised</h2>
-    <p data-i="hero.p">Add processes, pick an algorithm and watch the CPU decide. Every number (CT, TAT, WT, RT) is calculated for you, step by step.</p>
-    <ol class="steps4"><li data-go="p-sim"><b>1</b><span data-i="hero.s1">Add processes</span></li><li data-go="algos"><b>2</b><span data-i="hero.s2">Choose an algorithm</span></li><li data-go="c-start"><b>3</b><span data-i="hero.s3">Press Start</span></li><li data-go="calc"><b>4</b><span data-i="hero.s4">Read the calculations</span></li></ol>
-  </div>
-  <div class="hero-3d" id="hero3d" aria-hidden="true"><div class="disc"></div><div class="stage" id="stage"><img class="dn" data-p="0" src="assets/dino-blue.png" alt="Azure"></div><div class="floor"></div></div>
-</section>
-
-
-  <div class="dash" aria-live="polite">
-    <div class="kpi"><small data-i="dash.total">Total processes</small><b id="k-total" class="num">0</b></div>
-    <div class="kpi"><small data-i="dash.ready">Ready</small><b id="k-ready" class="num">0</b></div>
-    <div class="kpi run"><small data-i="dash.running">Running</small><b id="k-running" class="num">—</b></div>
-    <div class="kpi"><small>
-      <span data-i="dash.waiting">Waiting (I/O)</span><i class="info" tabindex="0" data-tip="Processes blocked on I/O or an event. This simulator models CPU bursts only (no I/O bursts), so the count is always 0 here. Waiting for the CPU is shown as Ready." data-i-tip="tip.waiting">i</i></small><b id="k-waiting" class="num">0</b></div>
-    <div class="kpi done"><small data-i="dash.done">Completed</small><b id="k-done" class="num">0</b></div>
-    <div class="kpi algo"><small data-i="dash.algo">Algorithm</small><b id="k-algo">FCFS</b></div>
-  </div>
-
   <div class="sim-grid">
     <!-- Process input -->
     <div class="card">
@@ -88,8 +66,6 @@
         <i class="info" tabindex="0" data-tip="Used by Round Robin only. A whole number from 1 to 50." data-i-tip="tip.quantum">i</i></div>
       <div class="qrow" id="age-row"><label for="aging" data-i="age.label">Aging every</label><input type="text" inputmode="numeric" id="aging" value="0" aria-label="aging"><span class="mut" data-i="age.unit">time units (0 = off)</span><i class="info" tabindex="0" data-tip="Priority scheduling can starve low-priority processes. Aging raises the priority of a waiting process by 1 every N time units." data-i-tip="tip.aging">i</i></div>
       <div class="msg-line" id="q-msg" role="status"></div>
-      <div class="algoinfo" id="algoinfo" aria-live="polite"></div>
-
       <div class="ctrls">
         <button class="btn" id="c-start" type="button" data-i="c.start">▶ Start</button>
         <button class="btn o" id="c-pause" type="button" data-i="c.pause">❚❚ Pause</button>
@@ -97,21 +73,8 @@
         <button class="btn o" id="c-step" type="button" data-i="c.step">Next step ›</button>
         <button class="btn danger" id="c-reset" type="button" data-i="c.reset">↺ Reset</button>
       </div>
-      <div class="speed"><label for="speed" data-i="c.speed">Speed</label><input type="range" id="speed" min="1" max="5" value="3"><span id="speed-v" class="num">3×</span></div>
       <div class="clock"><span class="badge" id="sim-status">idle</span><span class="t num" id="sim-t">t = –</span><div class="prog"><i id="sim-prog"></i></div></div>
     </div>
-  </div>
-
-  <!-- State visualisation -->
-  <!-- Live CPU -->
-  <div class="card cpu-card" style="margin-top:14px">
-    <div class="ch"><h2 data-i="cpu.title">Live CPU view</h2><span class="mut" style="font-size:13px" data-i="cpu.hint">Drag the chip to rotate it. Start the simulation to see processes enter the CPU.</span></div>
-    <div class="cpu-lay">
-      <div class="cpu-side"><h4 data-i="cpu.queue">Ready queue</h4><div class="cq" id="cpu-queue"></div></div>
-      <div class="cpu-stage" id="cpu-stage" aria-hidden="true"></div>
-      <div class="cpu-side"><h4 data-i="cpu.done">Finished</h4><div class="cq" id="cpu-done"></div></div>
-    </div>
-    <div class="cpu-info" id="cpu-info" aria-live="polite"></div>
   </div>
 
   <div class="card" style="margin-top:14px">
@@ -133,12 +96,6 @@
     <div class="ch"><h2 data-i="calc.title">Step-by-step calculations (each algorithm on its own)</h2></div>
     <div class="subtabs" id="calc-tabs" role="tablist"></div>
     <div id="calc-body"></div>
-  </div>
-
-  <div class="card" style="margin-top:14px">
-    <div class="ch"><h2 data-i="res.title">Performance results</h2></div>
-    <div class="stats" id="stats"></div>
-    <div class="tscroll"><table id="res-table" aria-label="Results"></table></div>
     <details class="more"><summary data-i="rules.sum">Formulas and tie-breaking rules</summary><div>
       <ul>
         <li><code>TAT = CT − AT</code> &nbsp; <code>WT = TAT − BT</code> &nbsp; <code>RT = first start − AT</code></li>
@@ -147,6 +104,7 @@
         <li data-i="rules.rr">Round Robin: FIFO queue. A process arriving exactly when a quantum expires is queued before the preempted process.</li>
       </ul></div></details>
   </div>
+
 </section>
 
 <section class="panel" id="p-cmp" role="tabpanel" aria-labelledby="tb-cmp">
@@ -158,23 +116,17 @@
   </div>
   <div class="card mt-card" id="mt-card" style="margin-bottom:14px"><div class="ch"><h2 data-i="mt.title">Compare by metric</h2><div class="seg" id="mt-seg" role="tablist" aria-label="Metric"></div></div><p class="mt-note" id="mt-note"></p><div id="mt-bars"></div></div>
   <div class="card" style="margin-bottom:14px"><div class="ch"><h2 data-i="cmp.tbl">Summary of all algorithms</h2><span class="mut" style="font-size:13px" data-i="cmp.tbl.h">Best value in each column is highlighted. Click a row to open its calculation.</span></div><div class="tscroll"><table id="cmp-table" class="cmp"></table></div></div>
-  <div class="barsgrid" id="cmp-bars"></div>
   <div class="card" style="margin-bottom:14px"><div class="ch"><h2 data-i="qs.title">Effect of the time quantum (Round Robin)</h2></div><p class="mut" style="margin:0 0 8px" data-i="qs.p">Tiny quantum: many context switches. Huge quantum: Round Robin behaves like FCFS. Drag the slider to see your process set at each quantum.</p><div class="qs-ctl"><input type="range" id="qs-range" min="1" max="20" value="3"><b class="num" id="qs-val">q = 3</b></div><div id="qs-chart"></div></div>
-  <div class="grid4" id="cmp-cards"></div>
+  <div class="card"><div class="ch"><h2 data-i="cmp.gantt">Gantt chart for each algorithm</h2></div><div id="cmp-cards"></div></div>
 </section>
 
-<!-- ===================== QUEUES + CONTEXT SWITCH ===================== -->
 <section class="panel" id="p-ctx" role="tabpanel" aria-labelledby="tb-ctx">
+<div class="seg" id="cx-seg" role="tablist">
+  <button type="button" role="tab" data-v="cs" aria-selected="true" data-i="cx.cs">Context switch</button>
+  <button type="button" role="tab" data-v="ds" aria-selected="false" data-i="cx.ds">Dispatcher</button>
+</div>
+<div id="cx-cs">
   <div class="card">
-    <div class="ch"><h2 data-i="qd.title">Follow one process through the scheduling queues</h2></div>
-    <p class="mut" style="margin:0 0 8px" data-i="qd.hint">Press the buttons in order. Only the buttons that are valid for the process’s current place are enabled.</p>
-    <div id="qd-svg"></div>
-    <div class="qst"><span data-i="qd.state">Process state:</span> <b id="qd-st"></b></div>
-    <div class="row-c" id="qd-btns"></div>
-    <div class="tip" id="qd-msg" aria-live="polite"></div>
-  </div>
-
-  <div class="card" style="margin-top:14px">
     <div class="ch"><h2 data-i="cs.title">Context switch</h2></div>
     <p style="margin:0 0 12px" data-i="cs.intro">Switching the CPU to another process requires a <b>state save</b> of the current process and a <b>state restore</b> of a different one. The kernel saves the old context <b>in its PCB</b> and loads the saved context of the new process. <b>Context-switch time is pure overhead</b>: the system does no useful work while switching, and the time depends on hardware support.</p>
     <div class="cs-lay">
@@ -190,6 +142,23 @@
       </div>
     </div>
   </div>
+</div>
+<div id="cx-ds" hidden>
+  <div class="card"><div class="ch"><h2 data-i="ds.title">The role of the dispatcher</h2></div>
+    <p class="mut" data-i="ds.intro">The dispatcher gives the CPU to the process chosen by the scheduler: it switches context, switches to user mode and jumps to where that process stopped.</p>
+    <div class="ds">
+      <div class="flow" id="ds-flow"></div>
+      <div>
+        <div class="hw" id="ds-hw"></div>
+        <p class="tip" id="ds-msg" aria-live="polite"></p>
+        <div class="row-c"><button class="btn" id="ds-next" type="button"></button><button class="btn o" id="ds-auto" type="button"></button><button class="btn o" id="ds-reset" type="button"></button></div>
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="ch"><h2 data-i="ds.calc">Dispatch latency calculator</h2></div>
+    <div class="sliders" id="ds-sl"></div><div class="tl" id="ds-tl" dir="ltr"></div><p class="tip" id="ds-out"></p>
+  </div>
+</div>
 </section>
 
 <!-- ===================== 3. PROCESS LAB ===================== -->
@@ -218,96 +187,9 @@
 </section>
 
 
-<section class="panel" id="p-learn" role="tabpanel" aria-labelledby="tb-learn">
-
-  <details class="acc" open><summary data-i="c5.t">★ CPU Scheduling (interactive summary)</summary><div class="body">
-    <p style="margin-top:0" data-i="c5.p">CPU scheduling decides which process in the ready queue gets the CPU core. These notes assume a single core, so only one process runs at a time. Tap a criterion to see its formula and the live value from your simulation.</p>
-    <div class="crit" id="crit"></div><div class="tip" id="crit-msg"></div>
-    <div class="grid2" style="margin-top:12px">
-      <div class="card"><h3>FCFS</h3><span data-i="c5.fcfs">The process that requests the CPU first gets it first. A FIFO queue: new PCBs join the tail, the CPU takes the head. Simple, but suffers from the <b>convoy effect</b> when a long job is first.</span></div>
-      <div class="card"><h3>SJF</h3><span data-i="c5.sjf">The CPU goes to the process with the smallest next CPU burst; ties are broken by FCFS. It gives the minimum average waiting time. SJF is a priority algorithm where priority = inverse of the predicted burst.</span></div>
-      <div class="card"><h3>Round Robin</h3><span data-i="c5.rr">FCFS plus preemption. The ready queue is circular and each process runs at most one time quantum (usually 10 to 100 ms) in a row. A burst longer than q is preempted and sent to the back.</span></div>
-      <div class="card"><h3>Priority</h3><span data-i="c5.pr">The CPU goes to the highest priority; equal priorities are FCFS. Problem: <b>starvation</b> (indefinite blocking) of low-priority processes. Solution: <b>aging</b>, gradually raising the priority of long-waiting processes.</span></div>
-    </div>
-    <div class="row-c" style="margin-top:12px"><button class="btn" type="button" data-goto="sim" data-i="c5.try">Try the classic examples in the Simulator →</button></div>
-  </div></details>
-
-  <details class="acc" open><summary data-i="l1.t">1 · Process concept and memory layout</summary><div class="body">
-    <p style="margin-top:0" data-i="l1.p">A <b>process</b> is a <b>program in execution</b>. A program is a passive file on disk; it becomes a process when it is loaded into memory.</p>
-    <div class="tscroll"><table class="cmp"><thead><tr><th></th><th data-i="l1.prog">Program</th><th data-i="l1.proc">Process</th></tr></thead><tbody>
-      <tr><td data-i="l1.r1">Nature</td><td data-i="l1.r1a">Passive (a file)</td><td data-i="l1.r1b">Active (running)</td></tr>
-      <tr><td data-i="l1.r2">Lives in</td><td data-i="l1.r2a">Disk</td><td data-i="l1.r2b">Main memory + CPU</td></tr>
-      <tr><td data-i="l1.r3">Count</td><td data-i="l1.r3a">One file</td><td data-i="l1.r3b">Many processes can run the same program</td></tr></tbody></table></div>
-    <div class="grid2" style="margin-top:14px">
-      <div><h3><span data-i="l1.mem">Memory layout</span><i class="info" tabindex="0" data-tip="Text and data have a fixed size. Only the stack and heap grow and shrink, and the OS must keep them from overlapping." data-i-tip="tip.mem">i</i></h3>
-        <div class="mem" id="mem"><div class="k" style="flex:2">Stack ↓</div><div class="gp" style="flex:4"></div><div class="hp" style="flex:2">Heap ↑</div><div class="dt">Data</div><div class="tx">Text</div></div>
-        <div class="row-c"><button class="btn s" id="m-sg" data-i="m.push">Call function (push)</button><button class="btn s o" id="m-sr" data-i="m.pop">Return (pop)</button><button class="btn s" id="m-hg" data-i="m.malloc">malloc</button><button class="btn s o" id="m-hr" data-i="m.free">free</button></div>
-        <div class="tip" id="m-msg"></div></div>
-      <div><ul>
-        <li><b>Text</b> — <span data-i="l1.text">executable code</span></li>
-        <li><b>Data</b> — <span data-i="l1.data">global and static variables</span></li>
-        <li><b>Heap</b> — <span data-i="l1.heap">memory allocated at run time</span></li>
-        <li><b>Stack</b> — <span data-i="l1.stack">parameters, return address, local variables</span></li></ul></div>
-    </div>
-  </div></details>
-
-  <details class="acc"><summary data-i="l2.t">2 · Process states and lifecycle</summary><div class="body">
-    <p style="margin-top:0" data-i="l2.p">Click an arrow label or a button to move the process. Glowing dashed arrows are the transitions allowed from the current state.</p>
-    <div class="flow"><span>New</span><i>→</i><span>Ready</span><i>→</i><span>Running</span><i>→</i><span>Waiting</span><i>→</i><span>Terminated</span></div>
-    <div class="dg" id="state-dg"></div>
-    <div class="row-c" id="state-btns"></div>
-    <div class="tip" id="state-msg"></div>
-  </div></details>
-
-  <details class="acc"><summary data-i="l3.t">3 · Process Control Block (PCB)</summary><div class="body">
-    <p style="margin-top:0" data-i="l3.p">The PCB is the record the OS keeps for every process (identified by its PID). It is created with the process and deleted when it terminates. Tap a field.</p>
-    <div class="pcbgrid" id="pcb-grid"></div>
-    <div class="tip" id="pcb-info"></div>
-    <h3 style="margin-top:12px" data-i="l3.live">Live PCB view (from the simulator)</h3>
-    <div class="tools"><select id="pcb-sel" aria-label="PCB process"></select></div>
-    <div class="tscroll"><table class="cmp" id="pcb-live"></table></div>
-  </div></details>
-
-  <details class="acc"><summary data-i="l4.t">4 · CPU scheduling algorithms</summary><div class="body">
-    <div class="grid2">
-      <div class="card"><h3>FCFS</h3><span data-i="l4.fcfs">Runs processes in arrival order. Simple, but a long job delays all short ones behind it (convoy effect).</span></div>
-      <div class="card"><h3>SJF (non-preemptive)</h3><span data-i="l4.sjf">Picks the shortest burst among arrived processes. Gives the lowest average wait for a given set, but needs burst times in advance and can starve long jobs.</span></div>
-      <div class="card"><h3>Priority (non-preemptive)</h3><span data-i="l4.pr">Picks the highest priority (lowest number). Can starve low-priority jobs; aging is the usual fix.</span></div>
-      <div class="card"><h3>Round Robin</h3><span data-i="l4.rr">Each process gets at most one time quantum, then goes to the back of the queue. Fair, with good response time; the quantum size matters (too small = many context switches, too large = FCFS).</span></div>
-    </div>
-    <div class="tip" data-i="l4.cs"><b>Context switch:</b> the kernel saves the old process's state in its PCB and loads the next one. It is pure overhead.</div>
-    <div class="row-c" style="margin-top:12px"><button class="btn" type="button" data-goto="ctx" data-i="l4.try">See it step by step →</button></div>
-  </div></details>
-
-  <details class="acc"><summary data-i="l5.t">5 · Process operations: fork(), exec(), wait(), exit()</summary><div class="body">
-    <div class="grid4">
-      <div class="card"><h3>fork()</h3><span data-i="l5.fork">Creates a child that duplicates the parent.</span><div class="codebox">pid = fork();</div></div>
-      <div class="card"><h3>exec()</h3><span data-i="l5.exec">Replaces the process's memory with a new program.</span><div class="codebox">execlp("ls", "ls", NULL);</div></div>
-      <div class="card"><h3>wait()</h3><span data-i="l5.wait">Parent sleeps until a child terminates. Without it, finished children become zombies.</span><div class="codebox">wait(&amp;status);</div></div>
-      <div class="card"><h3>exit()</h3><span data-i="l5.exit">Ends the process; the OS reclaims its memory, files and buffers.</span><div class="codebox">exit(0);</div></div>
-    </div>
-    <div class="row-c" style="margin-top:12px"><button class="btn" type="button" data-goto="lab" data-i="l5.try">Try them in the Process Lab →</button></div>
-  </div></details>
-
-  <details class="acc"><summary data-i="l6.t">6 · Interprocess communication (IPC)</summary><div class="body">
-    <p style="margin-top:0" data-i="l6.p">Cooperating processes need IPC. There are two models.</p>
-    <div class="tscroll"><table class="cmp"><thead><tr><th></th><th data-i="l6.shm">Shared memory</th><th data-i="l6.msg">Message passing</th></tr></thead><tbody>
-      <tr><td data-i="l6.a">How</td><td data-i="l6.a1">A memory region is shared; processes read and write it</td><td><code>send()</code> / <code>receive()</code> <span data-i="l6.a2">through the OS</span></td></tr>
-      <tr><td data-i="l6.b">Speed</td><td data-i="l6.b1">Fast (no OS call per exchange)</td><td data-i="l6.b2">Slower (kernel involved)</td></tr>
-      <tr><td data-i="l6.c">Challenge</td><td data-i="l6.c1">Users must synchronize access</td><td data-i="l6.c2">Naming, buffering (zero / bounded / unbounded)</td></tr>
-      <tr><td data-i="l6.d">Best for</td><td data-i="l6.d1">Processes on one machine</td><td data-i="l6.d2">Distributed systems</td></tr></tbody></table></div>
-    <h3 style="margin-top:14px" data-i="l6.pc">Producer–consumer: bounded buffer (5 slots)</h3>
-    <div class="slots" id="slots"><span></span><span></span><span></span><span></span><span></span></div>
-    <div class="row-c"><button class="btn s" id="b-prod" data-i="b.prod">Produce an item</button><button class="btn s o" id="b-cons" data-i="b.cons">Consume an item</button></div>
-    <div class="tip" id="b-msg"></div>
-  </div></details>
-</section>
-
-
 </main>
 <footer class="foot"><div class="wrap foot-in">
   <div class="foot-brand"><span class="logo" aria-hidden="true"><img src="assets/dino-logo.png" alt=""></span><div><b>CPU LIFE</b><small data-i="foot.tag">See how the CPU schedules every process.</small></div></div>
-  <nav class="foot-nav" aria-label="Footer"><button type="button" data-goto="sim" data-i="tab.sim">Simulator</button><button type="button" data-goto="cmp" data-i="tab.cmp">Compare</button><button type="button" data-goto="ctx" data-i="tab.ctx">Queues &amp; Context Switch</button><button type="button" data-goto="lab" data-i="tab.lab">Process Lab</button><button type="button" data-goto="learn" data-i="tab.learn">Learn</button></nav>
   <div class="foot-team"><h5 data-i="foot.team">Built by</h5><p class="team-hint" data-i="foot.hint">Tap a name to show the university ID</p><div class="team">
     <button type="button" class="member" aria-expanded="false"><i>AH</i><span class="mi"><b>ALAA HIRZALLAH</b><small class="uid"><em data-i="foot.uid">University ID</em> <code>2024105590</code></small></span></button>
     <button type="button" class="member" aria-expanded="false"><i>EM</i><span class="mi"><b>EMRAN MAHAFDAH</b><small class="uid"><em data-i="foot.uid">University ID</em> <code>202420288</code></small></span></button>
@@ -321,10 +203,9 @@
 <script src="js/gantt.js"></script>
 <script src="js/simulator.js"></script>
 <script src="js/compare.js"></script>
-<script src="js/learn.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/ctx.js"></script>
-<script src="js/cpu3d.js"></script>
+<script src="js/dispatcher.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/app.js"></script>
 </body>

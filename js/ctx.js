@@ -82,79 +82,6 @@
   };
   I18N.extend(EN, AR);
 
-  /* ================= 1. Queueing diagram ================= */
-  var QY = [105, 165, 225, 285];
-  var QR = [['I/O request', 'I/O wait queue', 'I/O'], ['time slice expired'], ['create child process', 'child termination wait queue', 'child terminates'], ['wait for an interrupt', 'interrupt wait queue', 'interrupt occurs']];
-  var QK = ['admit', 'disp', 'e0', 'e1', 'e2', 'e3', 'exit', 'done', 'reset'];
-
-  function queueSvg() {
-    var s = '<svg class="qs" viewBox="0 0 760 320" role="img" aria-label="Process scheduling queues"><defs><marker id="qh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9db6d4"/></marker></defs>';
-    var ln = function (d, m) { return '<path class="ql" d="' + d + '"' + (m ? ' marker-end="url(#qh)"' : '') + '/>'; };
-    var bx = function (id, x, y, w, txt) { return '<g class="qb" id="' + id + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="38" rx="5"/><text x="' + (x + w / 2) + '" y="' + (y + 24) + '" text-anchor="middle">' + txt + '</text></g>'; };
-    s += bx('q-job', 10, 23, 100, 'Job queue') + bx('q-rdy', 200, 23, 130, 'ready queue') + '<g class="qb" id="q-cpu"><circle cx="480" cy="42" r="30"/><text x="480" y="47" text-anchor="middle">CPU</text></g>';
-    s += ln('M110 42H200', 1) + ln('M330 42H450', 1) + ln('M510 34H745', 1) + '<text x="625" y="26">exit</text>' + ln('M510 52H690V295') + ln('M150 290V42');
-    QR.forEach(function (r, j) {
-      var y = QY[j];
-      s += ln('M690 ' + y + 'H675', 1) + bx('q-rq' + j, 545, y - 19, 130, r[0]);
-      if (r[1]) s += ln('M545 ' + y + 'H525', 1) + bx('q-wq' + j, 360, y - 19, 165, r[1]) + ln('M360 ' + y + 'H340', 1) +
-        '<g class="qb" id="q-ev' + j + '"><ellipse cx="275" cy="' + y + '" rx="65" ry="20"/><text x="275" y="' + (y + 4) + '" text-anchor="middle">' + r[2] + '</text></g>' + ln('M210 ' + y + 'H150');
-      else s += ln('M545 ' + y + 'H150');
-    });
-    return s + '<circle class="tk" id="q-tk" r="7" style="transform:translate(60px,42px)"/></svg>';
-  }
-
-  function initQueues() {
-    $('qd-svg').innerHTML = queueSvg();
-    $('qd-btns').innerHTML = QK.map(function (k, n) {
-      return '<button class="btn s' + ((n > 1 && n < 7) || n === 8 ? ' o' : '') + '" type="button" data-a="' + k + '"></button>';
-    }).join('');
-    var st = 'new', row = 0, busy = false, msgKey = 'start', tk = $('q-tk'), timer = 0;
-    var bs = [].slice.call($('qd-btns').querySelectorAll('[data-a]'));
-
-    function mark() {
-      [].forEach.call(document.querySelectorAll('#qd-svg .qb'), function (e) { e.classList.remove('on'); });
-      var id = st === 'new' ? 'q-job' : st === 'ready' ? 'q-rdy' : st === 'run' ? 'q-cpu' : st === 'wait' ? 'q-wq' + row : '';
-      var e = id && $(id); if (e) e.classList.add('on');
-    }
-    function ui() {
-      bs.forEach(function (b, n) {
-        var a = b.dataset.a;
-        b.textContent = t('qd.b.' + n);
-        b.disabled = !(a === 'reset' || (!busy && (a === 'admit' ? st === 'new' : a === 'disp' ? st === 'ready' : a === 'done' ? st === 'wait' : st === 'run')));
-      });
-      $('qd-st').textContent = t('qd.s.' + st);
-      $('qd-msg').textContent = t('qd.m.' + msgKey);
-      tk.classList.toggle('hide', !busy && st !== 'term');
-      mark();
-    }
-    function mv(path, next) {
-      busy = true; ui(); var n = 0;
-      (function step() {
-        if (n >= path.length) { busy = false; st = next; ui(); return; }
-        tk.style.transform = 'translate(' + path[n][0] + 'px,' + path[n][1] + 'px)'; n++;
-        timer = setTimeout(step, rm ? 0 : 420);
-      })();
-    }
-    bs.forEach(function (b) {
-      b.onclick = function () {
-        var a = b.dataset.a, j, Y;
-        if (a === 'reset') { clearTimeout(timer); busy = false; st = 'new'; msgKey = 'start'; tk.style.transform = 'translate(60px,42px)'; ui(); return; }
-        msgKey = a;
-        if (a === 'admit') mv([[150, 42], [265, 42]], 'ready');
-        else if (a === 'disp') mv([[480, 42]], 'run');
-        else if (a === 'exit') mv([[725, 34]], 'term');
-        else if (a === 'done') mv([[275, QY[row]], [150, QY[row]], [150, 42], [265, 42]], 'ready');
-        else {
-          j = +a[1]; Y = QY[j];
-          if (QR[j][1]) { row = j; mv([[690, 52], [690, Y], [610, Y], [442, Y]], 'wait'); }
-          else mv([[690, 52], [690, Y], [610, Y], [150, Y], [150, 42], [265, 42]], 'ready');
-        }
-      };
-    });
-    App.on('lang', ui);
-    ui();
-  }
-
   /* ================= 2. Context switch timeline ================= */
   // state codes per step for [P0, OS, P1]: e=executing i=idle o=overhead n=standing by
   var ST = ['eni', 'ioi', 'ioi', 'ioi', 'ine', 'ioi', 'ioi', 'eni'];
@@ -164,7 +91,7 @@
     var b = function (k, c, x, y, h) { return '<rect class="cs-e ' + c + '" data-k="' + k + '" x="' + x + '" y="' + y + '" width="14" height="' + h + '" rx="3"/>'; };
     var o = function (k, y, txt) { return '<g class="cs-e ov" data-k="' + k + '"><rect x="270" y="' + y + '" width="180" height="34" rx="6"/><text x="360" y="' + (y + 22) + '" text-anchor="middle">' + txt + '</text></g>'; };
     var a = function (k, d, txt, x, y, an) { return '<g class="cs-e ar" data-k="' + k + '"><path d="' + d + '" marker-end="url(#csh)"/>' + (txt ? '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '">' + txt + '</text>' : '') + '</g>'; };
-    return '<svg class="cs" viewBox="0 0 720 450" role="img" aria-label="Context switch timeline"><defs><marker id="csh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd04a"/></marker></defs>' +
+    return '<svg class="cs" viewBox="0 0 720 450" role="img" aria-label="Context switch timeline"><defs><marker id="csh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a85f00"/></marker></defs>' +
       '<text class="ln" x="117" y="24" text-anchor="middle">' + t('cs.svg.0') + '</text><text class="ln" x="360" y="24" text-anchor="middle">' + t('cs.svg.1') + '</text><text class="ln" x="617" y="24" text-anchor="middle">' + t('cs.svg.2') + '</text>' +
       b(0, 'ex', 110, 50, 80) + b(0, 'id', 610, 50, 175) + b(2, 'id', 110, 130, 265) + b(4, 'ex', 610, 225, 75) + b(5, 'id', 610, 300, 95) + b(7, 'ex', 110, 395, 45) +
       a(1, 'M126 130L268 162', t('cs.svg.int'), 130, 118, 'start') + o(2, 150, t('cs.svg.s0')) + o(3, 196, t('cs.svg.r1')) + a(3, 'M450 213L606 228') +
@@ -208,5 +135,5 @@
     paint();
   }
 
-  App.initCtx = function () { initQueues(); initContextSwitch(); };
+  App.initCtx = function () { initContextSwitch(); };
 })(window);

@@ -9,9 +9,10 @@
   var S = root.Scheduler, V = root.Viz, App = root.App, I = root.I18N;
   var $ = function (id) { return document.getElementById(id); };
   var t = function (k, p) { return I.t(k, p); };
-  var calcAlgo = null, lastAlgo = null, critKey = 'cpu';
+  var calcAlgo = null, lastAlgo = null;
 
   var EN = {
+    'cmp.gantt': 'Gantt chart for each algorithm', 'tab.ctx': 'Context Switch',
     'sample.bkfcfs': 'Classic: FCFS example (24, 3, 3)', 'sample.bksjf': 'Classic: SJF example (6, 8, 7, 3)', 'sample.bkrr': 'Classic: Round Robin (q = 4)', 'sample.bkpr': 'Classic: Priority example (5 processes)', 'sample.starve': 'Starvation demo (use Aging!)',
     'ai.w': 'How it chooses', 'ai.p': 'Strength', 'ai.c': 'Weakness', 'ai.pre': 'preemptive', 'ai.non': 'non-preemptive',
     'ai.fcfs.w': 'The process that asked for the CPU first (head of the FIFO queue) runs next. Ties: row order.', 'ai.fcfs.p': 'Very simple to write and understand.', 'ai.fcfs.c': 'Convoy effect: short jobs wait behind one long job.',
@@ -29,6 +30,7 @@
     'crit.live': 'Live value ({a}):', 'crit.none': 'no data yet', 'crit.avg': 'average'
   };
   var AR = {
+    'cmp.gantt': 'مخطط جانت لكل خوارزمية', 'tab.ctx': 'تبديل السياق',
     'hero.eye': 'محاكي جدولة المعالج', 'hero.h': 'جدولة المعالج بالصورة والحركة', 'hero.p': 'أضف العمليات، اختر الخوارزمية وشاهد المعالج وهو يقرر. كل الأرقام (CT, TAT, WT, RT) تُحسب لك خطوة بخطوة.',
     'hero.s1': 'أضف العمليات', 'hero.s2': 'اختر الخوارزمية', 'hero.s3': 'اضغط ابدأ', 'hero.s4': 'اقرأ الحسابات',
     'age.label': 'Aging كل', 'age.unit': 'وحدة زمنية (0 = متوقف)', 'tip.aging': 'الأولوية قد تجوّع العمليات منخفضة الأولوية. الـ Aging يرفع أولوية العملية المنتظرة بمقدار 1 كل N وحدة زمنية.',
@@ -69,13 +71,6 @@
 
   function scrollTo(id) { var el = $(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   function sumOf(rows, k) { return rows.reduce(function (a, r) { return a + r[k]; }, 0); }
-
-  /* ---------- algorithm info ---------- */
-  function renderInfo() {
-    var k = App.algo, pre = S.ALGORITHMS[k].preemptive;
-    $('algoinfo').innerHTML = '<div class="ai-h"><b>' + V.esc(App.algoName(k)) + '</b><span class="tag">' + t(pre ? 'ai.pre' : 'ai.non') + '</span></div>' +
-      '<p><b>' + t('ai.w') + ':</b> ' + t('ai.' + k + '.w') + '</p><p class="g"><b>＋ ' + t('ai.p') + ':</b> ' + t('ai.' + k + '.p') + '</p><p class="r"><b>− ' + t('ai.c') + ':</b> ' + t('ai.' + k + '.c') + '</p>';
-  }
 
   /* ---------- per-algorithm calculations (clean) ---------- */
   var calcPid = null;
@@ -159,26 +154,17 @@
     var mx = Math.max.apply(null, d.map(function (p) { return Math.max(p.avgWT, p.avgTAT, p.avgRT); })) || 1, mc = Math.max.apply(null, d.map(function (p) { return p.cs; })) || 1;
     var X = function (i) { return L + i * (W - L - R) / 19; }, Y = function (v) { return H - B - v / mx * (H - B - T); };
     var line = function (key, col) { return '<polyline fill="none" stroke="' + col + '" stroke-width="2.5" points="' + d.map(function (p, i) { return X(i) + ',' + Y(p[key]); }).join(' ') + '"/>'; };
-    var bars = d.map(function (p, i) { var h = p.cs / mc * 38; return '<rect x="' + (X(i) - 4) + '" y="' + (H - B - h) + '" width="8" height="' + h + '" fill="rgba(255,208,74,.28)"/>'; }).join('');
+    var bars = d.map(function (p, i) { var h = p.cs / mc * 38; return '<rect x="' + (X(i) - 4) + '" y="' + (H - B - h) + '" width="8" height="' + h + '" fill="rgba(194,120,3,.18)"/>'; }).join('');
     var ticks = d.map(function (p, i) { return (i % 2 === 0 ? '<text x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + p.q + '</text>' : ''); }).join('');
     var p = d[q - 1];
-    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="qsvg" role="img"><line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#2a6aa6"/><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="#2a6aa6"/>' +
-      '<text x="4" y="' + (T + 8) + '">' + V.fmt(mx) + '</text>' + bars + line('avgTAT', '#7cd4ff') + line('avgWT', '#ffd04a') + line('avgRT', '#7fd36a') + ticks +
-      '<line x1="' + X(q - 1) + '" y1="' + T + '" x2="' + X(q - 1) + '" y2="' + (H - B) + '" stroke="#eaf3ff" stroke-dasharray="4 4"/></svg>' +
-      '<div class="legend"><span><i class="dot" style="background:#ffd04a"></i>WT</span><span><i class="dot" style="background:#7cd4ff"></i>TAT</span><span><i class="dot" style="background:#7fd36a"></i>RT</span><span><i class="dot" style="background:rgba(255,208,74,.5)"></i>' + t('cmp.col.cs') + '</span></div>' +
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="qsvg" role="img"><line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#c5d3e0"/><line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="#c5d3e0"/>' +
+      '<text x="4" y="' + (T + 8) + '">' + V.fmt(mx) + '</text>' + bars + line('avgTAT', '#1b7fc4') + line('avgWT', '#c27803') + line('avgRT', '#2e8b57') + ticks +
+      '<line x1="' + X(q - 1) + '" y1="' + T + '" x2="' + X(q - 1) + '" y2="' + (H - B) + '" stroke="#142d4e" stroke-dasharray="4 4"/></svg>' +
+      '<div class="legend"><span><i class="dot" style="background:#c27803"></i>WT</span><span><i class="dot" style="background:#1b7fc4"></i>TAT</span><span><i class="dot" style="background:#2e8b57"></i>RT</span><span><i class="dot" style="background:rgba(194,120,3,.4)"></i>' + t('cmp.col.cs') + '</span></div>' +
       '<div class="tip">' + t('qs.at', { q: q, wt: V.fmt(p.avgWT), tat: V.fmt(p.avgTAT), rt: V.fmt(p.avgRT), cs: p.cs }) + '</div>';
   }
 
-  /* ---------- Learn: criteria cards ---------- */
-  function renderCrit() {
-    var keys = ['cpu', 'thr', 'tat', 'wt', 'rt'], st = App.result ? App.result.stats : null, f = V.fmt;
-    $('crit').innerHTML = keys.map(function (k) { return '<button type="button" class="pcbf' + (k === critKey ? ' on' : '') + '" data-k="' + k + '">' + t('crit.' + k) + '</button>'; }).join('');
-    var val = !st ? t('crit.none') : { cpu: f(st.utilization) + '%', thr: f(st.throughput) + ' ' + t('calc.thr.u'), tat: f(st.avgTAT), wt: f(st.avgWT), rt: f(st.avgRT) }[critKey];
-    $('crit-msg').innerHTML = '<b>' + t('crit.' + critKey) + '</b> — ' + t('crit.' + critKey + '.d') + '<br><code>' + t('crit.' + critKey + '.f') + '</code><br>' + t('crit.live', { a: App.algoName(App.algo) }) + ' <b class="num">' + val + '</b>' +
-      (critKey === 'tat' || critKey === 'wt' || critKey === 'rt' ? ' <span class="mut">(' + t('crit.avg') + ')</span>' : '');
-  }
-
-  function renderAllExtra() { renderInfo(); renderCalc(); renderMetric(); renderCmp(); renderSweep(); renderCrit(); }
+  function renderAllExtra() { renderCalc(); renderMetric(); renderCmp(); renderSweep(); }
 
   App.initCalc = function () {
     $('yr').textContent = new Date().getFullYear();
@@ -188,9 +174,7 @@
     $('qs-range').oninput = renderSweep;
     $('mt-seg').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) { mKey = b.dataset.k; renderMetric(); } };
     $('calc-body').addEventListener('click', function (e) { var r = e.target.closest('tr[data-id]'); if (r) { calcPid = r.dataset.id; renderCalc(); } });
-    $('crit').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) { critKey = b.dataset.k; renderCrit(); } };
-    [].forEach.call(document.querySelectorAll('.steps4 li'), function (li) { li.onclick = function () { scrollTo(li.dataset.go); }; });
-    App.on('data', renderAllExtra); App.on('lang', renderAllExtra); App.on('sim', renderInfo);
+    App.on('data', renderAllExtra); App.on('lang', renderAllExtra);
     renderAllExtra();
   };
 })(window);

@@ -46,7 +46,7 @@
     { key: 'bkpr', rows: [['P1', 0, 10, 3], ['P2', 0, 1, 1], ['P3', 0, 2, 4], ['P4', 0, 1, 5], ['P5', 0, 5, 2]] },
     { key: 'starve', rows: [['P1', 0, 6, 9], ['P2', 1, 4, 1], ['P3', 2, 4, 1], ['P4', 3, 4, 1], ['P5', 4, 4, 1]] }
   ];
-  var SPEED_MS = { 1: 1400, 2: 900, 3: 550, 4: 300, 5: 140 };
+  var TICK_MS = 550;
 
   /* ---------------------------- messages ---------------------------- */
   function say(id, kind, key, params) {
@@ -193,7 +193,7 @@
 
   /* ---------------------------- simulation control ---------------------------- */
   function stopTimer() { if (App.sim.timer) { clearInterval(App.sim.timer); App.sim.timer = null; } }
-  function startTimer() { stopTimer(); App.sim.timer = setInterval(advance, SPEED_MS[$('speed').value]); }
+  function startTimer() { stopTimer(); App.sim.timer = setInterval(advance, TICK_MS); }
   function logEvents(T) {
     S.eventsAt(App.result, T).forEach(function (ev) {
       App.sim.log.unshift({ T: T, text: t('ev.' + ev.type, { p: ev.id }) });
@@ -227,14 +227,9 @@
   var STATE_KEYS = ['new', 'ready', 'running', 'waiting', 'terminated'];
 
   function renderSim() {
-    var s = App.sim, r = App.result, v = App.view(), n = App.procs.length, cols = App.colors();
+    var s = App.sim, r = App.result, v = App.view(), cols = App.colors();
     var states = v.states, count = { new: 0, ready: 0, running: 0, waiting: 0, terminated: 0 };
-    if (states) App.procs.forEach(function (p) { count[states.map[p.id]]++; }); else count.new = n;
-
-    // dashboard
-    var set = function (id, val) { var el = $(id); if (el.textContent !== String(val)) { el.textContent = val; el.parentNode.classList.remove('flash'); void el.parentNode.offsetWidth; el.parentNode.classList.add('flash'); } };
-    set('k-total', n); set('k-ready', count.ready); set('k-running', states && states.running ? states.running : '—');
-    set('k-waiting', count.waiting); set('k-done', count.terminated); set('k-algo', App.algoName(App.algo));
+    if (states) App.procs.forEach(function (p) { count[states.map[p.id]]++; }); else count.new = App.procs.length;
 
     // status / clock
     var badge = $('sim-status'); badge.textContent = t('status.' + s.status); badge.className = 'badge ' + s.status;
@@ -279,27 +274,7 @@
     App.emit('sim');
   }
 
-  function renderResults() {
-    var r = App.result, st = $('stats'), tb = $('res-table');
-    if (!r) { st.innerHTML = ''; tb.innerHTML = ''; return; }
-    var s = r.stats, f = V.fmt;
-    st.innerHTML =
-      stat(t('stat.awt'), f(s.avgWT), 'ΣWT / n') + stat(t('stat.atat'), f(s.avgTAT), 'ΣTAT / n') + stat(t('stat.art'), f(s.avgRT), 'ΣRT / n') +
-      '<div class="stat"><small>' + t('stat.util') + '</small><b class="num">' + f(s.utilization) + '%</b><span class="formula">' + s.busy + ' / ' + r.total + '</span><div class="meter"><i style="width:' + s.utilization + '%"></i></div></div>' +
-      stat(t('stat.cs'), s.contextSwitches, t('stat.cs.f'));
-    var head = ['th.id', 'th.at', 'th.bt', 'th.pr', 'th.ct', 'th.tat', 'th.wt', 'th.rt'];
-    var cols = App.colors();
-    tb.innerHTML = '<thead><tr>' + head.map(function (k, i) { return '<th' + (i === 0 ? ' class="l"' : '') + ' title="' + V.esc(t(k + '.f')) + '">' + t(k) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      r.rows.map(function (x) {
-        return '<tr><td class="l"><i class="dot" style="background:' + cols[x.id] + '"></i>' + V.esc(x.id) + '</td><td>' + x.arrival + '</td><td>' + x.burst + '</td><td' + (App.algo === 'priority' ? '' : ' class="dimcol"') + '>' + x.priority + '</td><td>' + x.completion + '</td><td>' + x.tat + '</td><td>' + x.wt + '</td><td>' + x.rt + '</td></tr>';
-      }).join('') +
-      '<tr class="avg"><td class="l" colspan="4">' + t('res.avg') + '</td><td>—</td><td>' + f(s.avgTAT) + '</td><td>' + f(s.avgWT) + '</td><td>' + f(s.avgRT) + '</td></tr></tbody>';
-  }
-  function stat(label, value, formula) {
-    return '<div class="stat"><small>' + label + '</small><b class="num">' + value + '</b><span class="formula">' + formula + '</span></div>';
-  }
-
-  function renderAll() { renderResults(); renderSim(); }
+  function renderAll() { renderSim(); }
   App.renderAll = function () { fillSamples(); renderTable(); renderAll(); };
 
   /* ---------------------------- wiring ---------------------------- */
@@ -323,7 +298,6 @@
     $('aging').addEventListener('input', onAging);
     $('c-start').onclick = simStart; $('c-pause').onclick = simPause; $('c-resume').onclick = simResume;
     $('c-step').onclick = simStep; $('c-reset').onclick = simReset;
-    $('speed').oninput = function () { $('speed-v').textContent = this.value + '×'; if (App.sim.status === 'running') startTimer(); };
 
     fillSamples(); $('sample-sel').value = '0';
     var s = SAMPLES[0]; s.rows.forEach(function (r) { addProcess(r[0], r[1], r[2], r[3]); });
